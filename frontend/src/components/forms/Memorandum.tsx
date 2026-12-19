@@ -37,7 +37,7 @@ export default function Memorandum({ deal, update, ready, busy, onDownload }: { 
   return (
     <>
       <section className="memo-top">
-        <div><h2>Investment memorandum</h2><p>An editable PowerPoint built from this deal: summary, transaction, property, income, cash flow, debt, scenarios, risks and assumptions. Everything on this page is optional. A section you leave empty is left out, not filled with placeholder text.</p></div>
+        <div><h2>Investment memorandum</h2><p>An editable PowerPoint for a board that is new to the deal. It explains the property, location, tenants and proposal first, then the cash flow, returns, risks and decision. Everything on this page is optional. A section you leave empty is left out, not filled with placeholder text.</p></div>
         <button type="button" className="btn main" disabled={!ready || busy} onClick={onDownload}>{busy ? "Building memorandum" : "Download memorandum"}</button>
       </section>
 
@@ -85,7 +85,7 @@ export default function Memorandum({ deal, update, ready, busy, onDownload }: { 
         <h2>Your commentary</h2><p className="small muted">One point per line. The app writes the numbers; the judgement here is yours.</p>
         <div className="two">
           <Area id="im-desc" label="Property description" hint="Specification, condition, parking, access" value={im.description} onChange={(x) => set({ description: x })} />
-          <Area id="im-thesis" label="Investment rationale" hint="Up to 5 points, shown on the executive summary" value={im.thesis} onChange={(x) => set({ thesis: x })} />
+          <Area id="im-thesis" label="Investment rationale" hint="Up to 6 points, on their own slide after the property and tenants" value={im.thesis} onChange={(x) => set({ thesis: x })} />
           <Area id="im-market" label="Market overview" hint="Demand, supply, vacancy and rents, with sources" value={im.market} onChange={(x) => set({ market: x })} />
           <Area id="im-next" label="Next steps" hint="Due diligence, financing and closing actions" value={im.nextSteps} onChange={(x) => set({ nextSteps: x })} />
         </div>

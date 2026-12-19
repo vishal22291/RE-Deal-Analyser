@@ -25,7 +25,6 @@ export function facts(d: DealFile, m: Model, flags: Flag[]) {
   const worst = r.divYears.indexOf(s.div_min) + 1, at = (x: number | null) => x === null ? "no price tested" : `${cur} ${big(Math.floor(x / 1000) * 1000)}`;
   const place = [d.im.address, d.im.city].filter(Boolean).join(", "), asset = String(d.inputs.asset_class).toLowerCase();
 
-  const summary = `Proposed acquisition of ${v.nla ? `a ${money(v.nla)} sqm ${asset} asset` : `an ${asset} asset`}${place ? ` at ${place}` : ""} for ${cur} ${big(s.price)} (${cur} ${money(s.price / v.nla)} per sqm), funded with ${s.loan > 0 ? `${cur} ${big(s.loan)} of senior debt and ` : ""}${cur} ${big(s.equity)} of equity, and held for ${yrs(v.hold_years)}.`;
   const points = [
     `Year 1 income of ${cur} ${money(s.noi1)} is a ${pct(s.entry_yield, 1)} yield on price and ${pct(s.yoc, 1)} on total cost.`,
     `The space is ${pct(let_pct, 0)} let, with ${walt.toFixed(1)} years of income-weighted lease term${top[0] ? `. ${top[0].name} pays ${pct(topShare, 0)} of rent` : ""}.`,
@@ -45,6 +44,6 @@ export function facts(d: DealFile, m: Model, flags: Flag[]) {
   if (!runs.every(cov)) risks.push({ title: "Loan covenants", shows: `${SCENARIOS.filter((_, k) => !cov(runs[k])).join(" and ")} breach${runs.filter((x) => !cov(x)).length > 1 ? "" : "es"}: lowest DSCR ${mult(runs[3].s.min_dscr)}, highest LTV ${pct(runs[3].s.max_ltv, 0)} in the severe case.`, action: "Negotiate cure rights and covenant headroom." });
 
   const unconfirmed = SPEC.filter((x) => x.critical && !d.confirmed.includes(x.key));
-  return { d, m, v, runs, r, s, cur, h, years, rent, walt, let_pct, reversion, top, topShare, events, expiry, maxPrice, meets, cov, worst, place, asset, summary, points, risks: risks.slice(0, 8), flags, unconfirmed, left, leaseEnd, at };
+  return { d, m, v, runs, r, s, tenants: let_.length, cur, h, years, rent, walt, let_pct, reversion, top, topShare, events, expiry, maxPrice, meets, cov, worst, place, asset, points, risks: risks.slice(0, 8), flags, unconfirmed, left, leaseEnd, at };
 }
 export type Facts = ReturnType<typeof facts>;
