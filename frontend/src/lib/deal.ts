@@ -94,10 +94,23 @@ export interface TenantRow {
   escalation: number; lease_type: "Net" | "Gross"; vacant: number;
 }
 export interface CostRow { id: string; name: string; amount: number; recoverable: number }
+export interface Photo { id: string; caption: string; data?: string }          // data: JPEG data URL
+export interface Place { id: string; name: string; kind: PlaceKind; lat: number; lng: number; km: number; on: boolean }
+export type PlaceKind = "road" | "airport" | "port" | "retail" | "business" | "health" | "education" | "hotel" | "transit" | "landmark";
+export interface Comp { id: string; name: string; type: "Sale" | "Letting"; date: string; price: string; metric: string; source: string }
+/** Everything used only in the investment memorandum. All of it is optional. */
+export interface Memo {
+  preparedBy: string; address: string; city: string; seller: string; tenure: string; yearBuilt: string;
+  description: string; thesis: string; market: string; locationNotes: string; decision: string; conditions: string; nextSteps: string;
+  pin: { lat: number; lng: number } | null; places: Place[]; comps: Comp[]; photos: Photo[];
+}
 export interface DealFile {
-  version: 2; inputs: Record<string, number | string>; confirmed: string[];
+  version: 2; im: Memo; inputs: Record<string, number | string>; confirmed: string[];
   tenants: TenantRow[]; opex: CostRow[]; scenarios: Record<string, number[]>;
 }
+
+export const DECISIONS = ["", "Approve", "Approve subject to conditions", "Defer", "Decline"];
+export const blankMemo = (): Memo => ({ preparedBy: "", address: "", city: "", seller: "", tenure: "", yearBuilt: "", description: "", thesis: "", market: "", locationNotes: "", decision: "", conditions: "", nextSteps: "", pin: null, places: [], comps: [], photos: [] });
 
 let n = 0;
 export const uid = () => `r${Date.now().toString(36)}${(n++).toString(36)}`;
@@ -106,7 +119,7 @@ export const blankTenant = (): TenantRow => ({ id: uid(), tenant: "", area_sqm: 
 function nextMonth(): string { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
 export function newDeal(): DealFile {
   return {
-    version: 2, inputs: { ...Object.fromEntries(SPEC.map((x) => [x.key, x.def])), close_date: nextMonth() }, confirmed: ["t_div"],
+    version: 2, im: blankMemo(), inputs: { ...Object.fromEntries(SPEC.map((x) => [x.key, x.def])), close_date: nextMonth() }, confirmed: ["t_div"],
     tenants: [blankTenant()], opex: [{ id: uid(), name: "Operating costs", amount: 0, recoverable: 0 }],
     scenarios: Object.fromEntries(DRIVERS.map((d) => [d.key, [...d.def]])),
   };
@@ -210,6 +223,16 @@ export function readDeal(raw: unknown): DealFile {
   b.tenants = x.tenants.map((t) => ({ id: uid(), tenant: str(t.tenant), area_sqm: num(t.area_sqm), annual_rent: num(t.annual_rent), erv_psm: t.erv_psm == null ? null : num(t.erv_psm), lease_start: str(t.lease_start), lease_expiry: str(t.lease_expiry), break_option: str(t.break_option), assume_break: num(t.assume_break, 1), escalation: num(t.escalation), lease_type: t.lease_type === "Net" ? "Net" : "Gross", vacant: num(t.vacant) }));
   b.opex = x.opex.map((o) => ({ id: uid(), name: str(o.name), amount: num(o.amount), recoverable: num(o.recoverable) }));
   for (const dr of DRIVERS) { const a = x.scenarios?.[dr.key]; if (Array.isArray(a) && a.length === 4) b.scenarios[dr.key] = a.map((q) => num(q)); }
+  const m = x.im as Partial<Memo> | undefined;
+  if (m && typeof m === "object") {
+    for (const k of ["preparedBy", "address", "city", "seller", "tenure", "yearBuilt", "description", "thesis", "market", "locationNotes", "decision", "conditions", "nextSteps"] as const) b.im[k] = str(m[k]);
+    if (!DECISIONS.includes(b.im.decision)) b.im.decision = "";
+    if (m.pin && Number.isFinite(m.pin.lat) && Number.isFinite(m.pin.lng)) b.im.pin = { lat: m.pin.lat, lng: m.pin.lng };
+    if (Array.isArray(m.places)) b.im.places = m.places.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng)).map((p) => ({ id: uid(), name: str(p.name), kind: p.kind, lat: p.lat, lng: p.lng, km: num(p.km), on: !!p.on }));
+    if (Array.isArray(m.comps)) b.im.comps = m.comps.map((c) => ({ id: uid(), name: str(c.name), type: c.type === "Letting" ? "Letting" : "Sale", date: str(c.date), price: str(c.price), metric: str(c.metric), source: str(c.source) }));
+    // only embedded JPEG data is accepted, never a link
+    if (Array.isArray(m.photos)) b.im.photos = m.photos.slice(0, 24).map((p) => ({ id: str(p.id) || uid(), caption: str(p.caption), data: typeof p.data === "string" && p.data.startsWith("data:image/jpeg;base64,") ? p.data : undefined }));
+  }
   return b;
 }
 

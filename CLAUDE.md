@@ -7,6 +7,9 @@ Real estate underwriting web app. Headline test: average dividend yield over the
   - `src/lib/deal.ts` input list (SPEC), defaults, validation, source-data flags
   - `src/lib/engine.ts` monthly cash flow, loan sizing, promote, price solver
   - `src/components/App.tsx` state, undo, save and open; `forms/` inputs; `ui/` results
+  - `src/lib/im/` investment memorandum, built in the browser as PowerPoint: `content.ts` (wording and risks, all computed), `deck.ts` (slides), `map.ts` (pin, nearby places, map image), `photos.ts`
+  - Photos stay in IndexedDB and saved files. Pin searches, map tiles and nearby places use OpenStreetMap's public services, which must be credited.
+  - The memorandum must never state an opinion or market fact the user did not type. Empty sections are left out.
 - `backend/` FastAPI on Render. Used only for the Excel export.
   - `app/uw/` Python engine (`engine.py`), input loading (`inputs.py`) and live-formula workbook (`workbook.py`)
 
