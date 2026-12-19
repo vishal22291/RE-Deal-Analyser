@@ -37,7 +37,7 @@ export default function Memorandum({ deal, update, ready, busy, onDownload }: { 
   return (
     <>
       <section className="memo-top">
-        <div><h2>Investment memorandum</h2><p>An editable PowerPoint for a board that is new to the deal. It explains the property, location, tenants and proposal first, then the cash flow, returns, risks and decision. Everything on this page is optional. A section you leave empty is left out, not filled with placeholder text.</p></div>
+        <div><h2>Investment memorandum</h2><p>An editable PowerPoint for the board. Everything on this page is optional, and empty sections are left out. The dividend yield hurdle is never mentioned.</p></div>
         <button type="button" className="btn main" disabled={!ready || busy} onClick={onDownload}>{busy ? "Building memorandum" : "Download memorandum"}</button>
       </section>
 

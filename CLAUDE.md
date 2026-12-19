@@ -28,3 +28,5 @@ Real estate underwriting web app. Headline test: average dividend yield over the
 ## Conventions
 Monthly; month 1 is the closing month. Percentages are stored as fractions and typed as 8 for 8%.
 Dividend = cash after debt service, sweep, letting costs, capex reserve, income tax and fund fee. Sale and refinancing proceeds are excluded. Before promote.
+
+Memorandum wording: standard IM language (short topic titles, WALT, NOI, sources and uses). Never mention the hurdle in the memorandum. Avoid labels such as "The property", "The proposal", "The plan".
