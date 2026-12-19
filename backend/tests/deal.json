@@ -1,0 +1,356 @@
+{
+ "inputs": {
+  "deal_name": {
+   "value": "Example office",
+   "source": "Deal team"
+  },
+  "asset_class": {
+   "value": "Office",
+   "source": "Deal team"
+  },
+  "currency": {
+   "value": "OMR",
+   "source": "Deal team"
+  },
+  "close_date": {
+   "value": "2027-01",
+   "source": "Deal team"
+  },
+  "hold_years": {
+   "value": 7,
+   "source": "Deal team"
+  },
+  "nla": {
+   "value": 10000,
+   "source": "Deal team"
+  },
+  "t_div": {
+   "value": 0.08,
+   "source": "Deal team"
+  },
+  "price": {
+   "value": 9000000,
+   "source": "Deal team"
+  },
+  "transfer_tax": {
+   "value": 0.03,
+   "source": "Deal team"
+  },
+  "acq_cost": {
+   "value": 0.015,
+   "source": "Deal team"
+  },
+  "dd_cost": {
+   "value": 60000,
+   "source": "Deal team"
+  },
+  "capex_initial": {
+   "value": 150000,
+   "source": "Deal team"
+  },
+  "erv_growth": {
+   "value": 0.02,
+   "source": "Deal team"
+  },
+  "renewal_prob": {
+   "value": 0.6,
+   "source": "DEFAULT - not evidenced"
+  },
+  "downtime": {
+   "value": 9,
+   "source": "DEFAULT - not evidenced"
+  },
+  "leaseup": {
+   "value": 12,
+   "source": "DEFAULT - not evidenced"
+  },
+  "rf_new": {
+   "value": 3,
+   "source": "DEFAULT - not evidenced"
+  },
+  "rf_renew": {
+   "value": 1,
+   "source": "DEFAULT - not evidenced"
+  },
+  "ti_new": {
+   "value": 40,
+   "source": "Deal team"
+  },
+  "ti_renew": {
+   "value": 10,
+   "source": "Deal team"
+  },
+  "lc_new": {
+   "value": 0.1,
+   "source": "DEFAULT - not evidenced"
+  },
+  "lc_renew": {
+   "value": 0.05,
+   "source": "DEFAULT - not evidenced"
+  },
+  "new_term": {
+   "value": 5,
+   "source": "DEFAULT - not evidenced"
+  },
+  "new_esc": {
+   "value": 0,
+   "source": "DEFAULT - not evidenced"
+  },
+  "gen_vac": {
+   "value": 0.05,
+   "source": "DEFAULT - not evidenced"
+  },
+  "other_inc": {
+   "value": 0,
+   "source": "DEFAULT - not evidenced"
+  },
+  "opex_growth": {
+   "value": 0.025,
+   "source": "DEFAULT - not evidenced"
+  },
+  "mgmt_fee": {
+   "value": 0,
+   "source": "DEFAULT - not evidenced"
+  },
+  "capex_reserve": {
+   "value": 2,
+   "source": "Deal team"
+  },
+  "debt_on": {
+   "value": 1,
+   "source": "DEFAULT - not evidenced"
+  },
+  "ltv_max": {
+   "value": 0.55,
+   "source": "Deal team"
+  },
+  "size_dscr": {
+   "value": 1.3,
+   "source": "Deal team"
+  },
+  "size_dy": {
+   "value": 0.09,
+   "source": "DEFAULT - not evidenced"
+  },
+  "base_rate": {
+   "value": 0.04,
+   "source": "Deal team"
+  },
+  "margin": {
+   "value": 0.02,
+   "source": "Deal team"
+  },
+  "stress": {
+   "value": 0.01,
+   "source": "DEFAULT - not evidenced"
+  },
+  "io_months": {
+   "value": 24,
+   "source": "DEFAULT - not evidenced"
+  },
+  "amort_years": {
+   "value": 20,
+   "source": "DEFAULT - not evidenced"
+  },
+  "loan_term": {
+   "value": 5,
+   "source": "Deal team"
+  },
+  "arr_fee": {
+   "value": 0.01,
+   "source": "DEFAULT - not evidenced"
+  },
+  "refi_on": {
+   "value": 1,
+   "source": "DEFAULT - not evidenced"
+  },
+  "refi_rate": {
+   "value": 0.065,
+   "source": "DEFAULT - not evidenced"
+  },
+  "cov_dscr": {
+   "value": 1.2,
+   "source": "Deal team"
+  },
+  "cov_ltv": {
+   "value": 0.65,
+   "source": "Deal team"
+  },
+  "sweep_dscr": {
+   "value": 1.25,
+   "source": "DEFAULT - not evidenced"
+  },
+  "sweep_pct": {
+   "value": 1,
+   "source": "DEFAULT - not evidenced"
+  },
+  "exit_yield": {
+   "value": 0.085,
+   "source": "Deal team"
+  },
+  "exit_cost": {
+   "value": 0.015,
+   "source": "DEFAULT - not evidenced"
+  },
+  "exit_basis": {
+   "value": 2,
+   "source": "Deal team"
+  },
+  "income_tax": {
+   "value": 0.15,
+   "source": "Deal team"
+  },
+  "depreciation": {
+   "value": 0.04,
+   "source": "Deal team"
+  },
+  "cgt": {
+   "value": 0.15,
+   "source": "Deal team"
+  },
+  "am_fee": {
+   "value": 0.01,
+   "source": "DEFAULT - not evidenced"
+  },
+  "pref": {
+   "value": 0.08,
+   "source": "DEFAULT - not evidenced"
+  },
+  "catchup": {
+   "value": 0.5,
+   "source": "DEFAULT - not evidenced"
+  },
+  "promote1": {
+   "value": 0.2,
+   "source": "DEFAULT - not evidenced"
+  },
+  "hurdle2": {
+   "value": 0.12,
+   "source": "DEFAULT - not evidenced"
+  },
+  "promote2": {
+   "value": 0.3,
+   "source": "DEFAULT - not evidenced"
+  }
+ },
+ "tenants": [
+  {
+   "tenant": "Ministry tenant",
+   "area_sqm": 4000,
+   "annual_rent": 440000,
+   "erv_psm": 115,
+   "lease_start": "Jan 2024",
+   "lease_expiry": "Dec 2031",
+   "break_option": "",
+   "assume_break": 1,
+   "escalation": 0.02,
+   "lease_type": "Net",
+   "vacant": 0
+  },
+  {
+   "tenant": "Bank branch",
+   "area_sqm": 1500,
+   "annual_rent": 210000,
+   "erv_psm": 130,
+   "lease_start": "Jul 2023",
+   "lease_expiry": "Jun 2028",
+   "break_option": "",
+   "assume_break": 1,
+   "escalation": 0,
+   "lease_type": "Gross",
+   "vacant": 0
+  },
+  {
+   "tenant": "Engineering firm",
+   "area_sqm": 2000,
+   "annual_rent": 220000,
+   "erv_psm": 118,
+   "lease_start": "Apr 2025",
+   "lease_expiry": "Mar 2030",
+   "break_option": "Mar 2029",
+   "assume_break": 1,
+   "escalation": 0,
+   "lease_type": "Gross",
+   "vacant": 0
+  },
+  {
+   "tenant": "Law firm",
+   "area_sqm": 1500,
+   "annual_rent": 180000,
+   "erv_psm": 112,
+   "lease_start": "Oct 2022",
+   "lease_expiry": "Sep 2029",
+   "break_option": "",
+   "assume_break": 1,
+   "escalation": 0,
+   "lease_type": "Net",
+   "vacant": 0
+  }
+ ],
+ "opex": [
+  {
+   "name": "Facilities management",
+   "amount": 95000,
+   "recoverable": 0.8
+  },
+  {
+   "name": "Utilities",
+   "amount": 45000,
+   "recoverable": 0.8
+  },
+  {
+   "name": "Insurance",
+   "amount": 15000,
+   "recoverable": 0.5
+  },
+  {
+   "name": "Property management",
+   "amount": 25000,
+   "recoverable": 0
+  }
+ ],
+ "scenarios": {
+  "d_erv": [
+   0,
+   0.05,
+   -0.1,
+   -0.2
+  ],
+  "d_growth": [
+   0,
+   0.01,
+   -0.01,
+   -0.02
+  ],
+  "d_renew": [
+   0,
+   0.1,
+   -0.15,
+   -0.3
+  ],
+  "d_down": [
+   0,
+   -3,
+   6,
+   12
+  ],
+  "d_opex": [
+   0,
+   0,
+   0.01,
+   0.015
+  ],
+  "d_rate": [
+   0,
+   -0.005,
+   0.01,
+   0.02
+  ],
+  "d_yield": [
+   0,
+   -0.005,
+   0.0075,
+   0.015
+  ]
+ }
+}
