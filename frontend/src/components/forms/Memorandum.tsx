@@ -66,7 +66,7 @@ export default function Memorandum({ deal, update, ready, busy, onDownload }: { 
           <div>
             <h3>Nearby places</h3>
             {!im.pin ? <p className="small muted">Place the pin first. Ticked places are numbered on the memorandum map.</p> : <>
-              <button type="button" className="btn" disabled={wait === "places"} onClick={places}>{wait === "places" ? "Looking up places" : im.places.length ? "Look up again" : "Look up nearby places"}</button>
+              <button type="button" className="btn" disabled={wait === "places"} onClick={places}>{wait === "places" ? "Looking up, about 20 seconds" : im.places.length ? "Look up again" : "Look up nearby places"}</button>
               {im.places.length > 0 && <ul className="places">{[...im.places].sort((a, b) => a.km - b.km).map((p) => <li key={p.id}><label><input type="checkbox" checked={p.on} onChange={(e) => set((m) => ({ places: m.places.map((q) => (q.id === p.id ? { ...q, on: e.target.checked } : q)) }))} /><span>{p.name}<small>{KINDS[p.kind]}, {kmText(p.km)}</small></span></label></li>)}</ul>}
               <details className="own"><summary>Add a place by hand</summary><div className="row"><TextIn label="Place name" placeholder="Name" value={add.name} onChange={(x) => setAdd({ ...add, name: x })} /><select className="in" aria-label="Type of place" value={add.kind} onChange={(e) => setAdd({ ...add, kind: e.target.value as PlaceKind })}>{Object.entries(KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><TextIn label="Coordinates" placeholder="23.5985, 58.4370" value={add.at} onChange={(x) => setAdd({ ...add, at: x })} /><button type="button" className="btn" onClick={own}>Add</button></div></details>
             </>}

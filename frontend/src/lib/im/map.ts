@@ -35,25 +35,63 @@ function kindOf(t: Record<string, string>): PlaceKind | null {
   if (t.shop === "mall" || t.shop === "supermarket") return "retail"; if (t.amenity === "hospital") return "health"; if (t.amenity === "university" || t.amenity === "college" || t.amenity === "school") return "education";
   if (t.tourism === "hotel") return "hotel"; if (t.railway === "station" || t.amenity === "bus_station") return "transit"; if (t.office === "government" || t.amenity === "townhall" || t.office === "diplomatic") return "business"; return t.tourism || t.historic ? "landmark" : null;
 }
-const LIMIT: Record<PlaceKind, [number, number]> = { road: [3, 2], airport: [1, 1], port: [1, 1], transit: [2, 1], business: [3, 1], retail: [4, 2], hotel: [3, 1], health: [2, 1], education: [2, 1], landmark: [3, 1] };   // [listed, ticked]
+const LIMIT: Record<PlaceKind, [number, number]> = { road: [3, 2], airport: [1, 1], port: [1, 1], transit: [2, 1], business: [3, 1], retail: [4, 2], hotel: [3, 1], health: [4, 1], education: [3, 1], landmark: [3, 1] };   // [listed, ticked]
+
+interface Found { tags: Record<string, string>; name: string; pts: Pt[] }
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Full place query. The public servers are often overloaded, so all three are asked and the first real answer wins. */
+async function fromOverpass(p: Pt): Promise<Found[]> {
+  const at = (m: number) => `(around:${m},${p.lat.toFixed(6)},${p.lng.toFixed(6)})`;
+  const q = `[out:json][timeout:15];(way${at(2500)}[highway~"^(motorway|trunk|primary)$"][name];)->.r;.r out tags geom;(nwr${at(40000)}[aeroway=aerodrome][iata][name];nwr${at(40000)}[industrial=port][name];nwr${at(4000)}[shop=mall][name];nwr${at(1500)}[shop=supermarket][name];nwr${at(5000)}[amenity=hospital][name];nwr${at(5000)}[amenity~"^(university|college)$"][name];nwr${at(2000)}[tourism=hotel][name];nwr${at(3000)}[railway=station][name];nwr${at(3000)}[amenity=bus_station][name];nwr${at(2500)}[office=government][name];nwr${at(4000)}[tourism~"^(attraction|museum)$"][name];);out tags center;`;
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+  try {
+    const els = await Promise.any(SERVERS.map(async (s) => { const r = await fetch(s, { method: "POST", body: new URLSearchParams({ data: q }), signal: stop.signal }), j = r.ok ? await r.json() : null; if (!Array.isArray(j?.elements) || (!j.elements.length && j.remark)) throw new Error(); return j.elements as El[]; }));
+    return els.map((e) => { const t = e.tags ?? {}; return { tags: t, name: t["name:en"] || t.name || "", pts: e.geometry?.map((g) => ({ lat: g.lat, lng: g.lon })) ?? [{ lat: e.lat ?? e.center?.lat ?? NaN, lng: e.lon ?? e.center?.lon ?? NaN }] }; });
+  } finally { clearTimeout(timer); stop.abort(); }
+}
+
+// [tag, value, radius in km] for the fallback: one request a second, as the service's usage policy asks
+const ASK: [string, string, number][] = [["highway", "motorway", 2.5], ["highway", "trunk", 2.5], ["highway", "primary", 2.5], ["aeroway", "aerodrome", 40], ["amenity", "bus_station", 3], ["office", "government", 2.5], ["shop", "mall", 4], ["tourism", "hotel", 2], ["amenity", "hospital", 5], ["amenity", "university", 5], ["tourism", "attraction", 4]];
+interface Hit { lat: string; lon: string; name?: string; extratags?: Record<string, string> | null; boundingbox?: string[] }
+
+/** Fallback: the address search service, which lists places by type and stays up when the place servers do not. */
+async function fromSearch(p: Pt): Promise<Found[]> {
+  const out: Found[] = []; let ok = 0, bad = 0;
+  for (const [tag, value, r] of ASK) {
+    const a = r / 111.2, o = a / Math.cos((p.lat * Math.PI) / 180), stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000), start = Date.now();
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&accept-language=en&bounded=1&extratags=1&viewbox=${[p.lng - o, p.lat + a, p.lng + o, p.lat - a].map((x) => x.toFixed(5)).join(",")}&q=${encodeURIComponent(`[${tag}=${value}]`)}`, { signal: stop.signal }); if (!res.ok) throw new Error();
+      for (const h of (await res.json()) as Hit[]) {
+        let pt: Pt = { lat: +h.lat, lng: +h.lon }; const name = h.name ?? "", tags = { ...h.extratags, [tag]: value };
+        if (value === "aerodrome" && !h.extratags?.iata && !/airport/i.test(name)) continue;
+        if (tag === "highway" && h.boundingbox?.length === 4) {                      // roads come as a box: use its nearest edge when the box is thin enough to stand for the road
+          const [s, n, w, e] = h.boundingbox.map(Number), inside = { lat: Math.min(n, Math.max(s, p.lat)), lng: Math.min(e, Math.max(w, p.lng)) };
+          if (Math.min(km({ lat: s, lng: w }, { lat: n, lng: w }), km({ lat: s, lng: w }, { lat: s, lng: e })) < 0.25) pt = inside;
+        }
+        if (km(p, pt) <= r) out.push({ tags, name, pts: [pt] });
+      }
+      ok++;
+    } catch { if (++bad >= 2 && !ok) break; } finally { clearTimeout(timer); }
+    await pause(Math.max(0, 1050 - (Date.now() - start)));
+  }
+  if (!ok) throw new Error();
+  return out;
+}
 
 export async function nearby(p: Pt): Promise<Place[]> {
-  const at = (m: number) => `(around:${m},${p.lat.toFixed(6)},${p.lng.toFixed(6)})`;
-  const q = `[out:json][timeout:25];(way${at(2500)}[highway~"^(motorway|trunk|primary)$"][name];)->.r;.r out tags geom;(nwr${at(40000)}[aeroway=aerodrome][iata][name];nwr${at(40000)}[industrial=port][name];nwr${at(4000)}[shop=mall][name];nwr${at(1500)}[shop=supermarket][name];nwr${at(5000)}[amenity=hospital][name];nwr${at(5000)}[amenity~"^(university|college)$"][name];nwr${at(2000)}[tourism=hotel][name];nwr${at(3000)}[railway=station][name];nwr${at(3000)}[amenity=bus_station][name];nwr${at(2500)}[office=government][name];nwr${at(4000)}[tourism~"^(attraction|museum)$"][name];);out tags center;`;
-  let els: El[] | null = null;
-  for (const s of SERVERS) { const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 28000); try { const r = await fetch(s, { method: "POST", body: new URLSearchParams({ data: q }), signal: stop.signal }); if (r.ok) { els = (await r.json()).elements; break; } } catch { /* try the next server */ } finally { clearTimeout(timer); } }
-  if (!els) throw new Error("The map service is busy. Try again in a minute, or add places by hand.");
-  const all: Place[] = [];
-  for (const e of els) {
-    const t = e.tags ?? {}, kind = kindOf(t), name = (t["name:en"] || t.name || "").trim(); if (!kind || !name) continue;
-    const pts = e.geometry?.map((g) => ({ lat: g.lat, lng: g.lon })) ?? [{ lat: e.lat ?? e.center?.lat ?? NaN, lng: e.lon ?? e.center?.lon ?? NaN }];
-    let best = pts[0], d = km(p, best); for (const x of pts) { const y = km(p, x); if (y < d) { d = y; best = x; } }
+  let found: Found[]; try { found = await fromOverpass(p); } catch { try { found = await fromSearch(p); } catch { throw new Error("The map service is busy. Try again in a minute, or add places by hand."); } }
+  const all: (Place & { known: boolean })[] = [];
+  for (const f of found) {
+    const kind = kindOf(f.tags), name = f.name.trim(); if (!kind || !name) continue;
+    let best = f.pts[0], d = km(p, best); for (const x of f.pts) { const y = km(p, x); if (y < d) { d = y; best = x; } }
     if (!Number.isFinite(d)) continue;
     const dup = all.find((a) => a.kind === kind && a.name.toLowerCase() === name.toLowerCase());
-    if (dup) { if (d < dup.km) Object.assign(dup, { lat: best.lat, lng: best.lng, km: d }); } else all.push({ id: uid(), name, kind, lat: best.lat, lng: best.lng, km: d, on: false });
+    if (dup) { if (d < dup.km) Object.assign(dup, { lat: best.lat, lng: best.lng, km: d }); } else all.push({ id: uid(), name, kind, lat: best.lat, lng: best.lng, km: d, on: false, known: !!(f.tags.wikidata || f.tags.wikipedia) });
   }
-  const out: Place[] = [];
-  for (const k of Object.keys(KINDS) as PlaceKind[]) all.filter((a) => a.kind === k).sort((a, b) => a.km - b.km).slice(0, LIMIT[k][0]).forEach((a, i) => out.push({ ...a, on: i < LIMIT[k][1] }));
+  // Ticked by default: well-known places first, then the nearest. Names not in English, informal names and unverified landmarks are listed but left for the user to tick.
+  const out: Place[] = [], fit = (a: Place & { known: boolean }) => /^[A-Z0-9]/.test(a.name) && (a.kind !== "landmark" || a.known) && (a.kind !== "transit" || a.known || /station|terminal/i.test(a.name));
+  for (const k of Object.keys(KINDS) as PlaceKind[]) { let n = 0; all.filter((a) => a.kind === k).sort((a, b) => +fit(b) - +fit(a) || (k === "road" ? 0 : +b.known - +a.known) || a.km - b.km).slice(0, LIMIT[k][0]).forEach(({ known, ...a }) => out.push({ ...a, on: fit({ ...a, known }) && n++ < LIMIT[k][1] })); }
   return out;
 }
 
@@ -84,7 +122,7 @@ function marker(g: CanvasRenderingContext2D, x: number, y: number, r: number) {
 export async function drawMap(pin: Pt, title: string, places: Place[], w: number, h: number): Promise<{ data: string; shown: Place[] }> {
   const W = Math.round(w * 190), H = Math.round(h * 190), c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true })!, S = 1.5;
   const near = places.filter((p) => p.on && p.km <= 6).sort((a, b) => a.km - b.km).slice(0, 12); let z = 16;
-  const fits = (q: number) => { const o = proj(pin, q); return near.every((p) => { const a = proj(p, q); return Math.abs(a.x - o.x) * S < W / 2 - 60 && Math.abs(a.y - o.y) * S < H / 2 - 60; }); };
+  const fits = (q: number) => { const o = proj(pin, q); return near.filter((p) => { const a = proj(p, q); return Math.abs(a.x - o.x) * S < W / 2 - 60 && Math.abs(a.y - o.y) * S < H / 2 - 60; }).length >= near.length * 0.7; };   // frame the close places; a distant one is listed beside the map without a number
   while (z > 12 && !fits(z)) z--;
   const o = proj(pin, z); await base(g, W, H, o, z, S);
   const at = (p: Pt) => { const a = proj(p, z); return { x: (a.x - o.x) * S + W / 2, y: (a.y - o.y) * S + H / 2 }; };
